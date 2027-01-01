@@ -1,0 +1,79 @@
+@use '../../../../../../ui/styles/breakpoints' as bp;
+
+:host {
+    display: block;
+}
+
+.shortcuts-dialog__platform {
+    color: var(--app-body-color);
+    font-size: var(--app-text-sm);
+    white-space: nowrap;
+}
+
+.shortcuts-dialog__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--app-space-6) var(--app-space-8);
+}
+
+.shortcuts-dialog__group {
+    min-width: 0;
+
+    h3 {
+        margin: 0 0 var(--app-space-1);
+        color: var(--app-heading-color);
+        font-size: var(--app-text-md);
+        font-weight: 600;
+        line-height: 1.4;
+    }
+}
+
+.shortcuts-dialog__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--app-space-3);
+    min-height: 32px;
+    padding: var(--app-space-1) 0;
+    color: var(--app-heading-color);
+    font-size: var(--app-text-sm);
+    line-height: 1.4;
+}
+
+.shortcuts-dialog__chords {
+    display: flex;
+    flex: none;
+    gap: var(--app-space-2);
+}
+
+.shortcuts-dialog__chord {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-1);
+}
+
+.shortcuts-dialog__joiner {
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+}
+
+.shortcuts-dialog__chord kbd {
+    box-sizing: border-box;
+    min-width: 24px;
+    padding: var(--app-space-1) var(--app-space-2);
+    border-radius: var(--app-radius-sm);
+    background: color-mix(in srgb, var(--app-on-surface) 8%, transparent);
+    color: var(--app-heading-color);
+    font-family: var(--app-font-mono);
+    font-size: var(--app-text-xs);
+    font-weight: 500;
+    line-height: 16px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+@include bp.width-below(phone) {
+    .shortcuts-dialog__groups {
+        grid-template-columns: 1fr;
+    }
+}

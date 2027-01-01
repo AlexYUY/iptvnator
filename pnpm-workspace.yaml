@@ -1,0 +1,33 @@
+ignoredBuiltDependencies:
+    - '@parcel/watcher'
+    - '@swc/core'
+    - esbuild
+    # Ships prebuilt binaries as optional platform packages.
+    - koffi
+    - lmdb
+    - msgpackr-extract
+    - unrs-resolver
+
+onlyBuiltDependencies:
+    - nx
+
+# Runtime imports omitted from these packages' dependency manifests.
+packageExtensions:
+    'nx-electron@22.0.0':
+        dependencies:
+            webpack-node-externals: '3.0.0'
+    'videojs-quality-selector-hls@1.1.1':
+        dependencies:
+            '@babel/runtime': '7.29.10'
+
+# Scoped compatibility bridges until these packages declare current peers.
+# nx-electron also needs patches/nx-electron@22.0.0.patch for current Nx exports.
+# Covered by executor/package tests and the historical IndexedDB v1 E2E.
+peerDependencyRules:
+    allowedVersions:
+        # Vitest's optional Node types peer. Tests run on Node 24.
+        'vitest@5.1.2>@types/node': '20.19.43'
+        'nx-electron@22.0.0>@nx/devkit': '24.2.1'
+        'nx-electron@22.0.0>@nx/workspace': '24.2.1'
+        'ngx-indexed-db@22.0.0>@angular/common': '22.3.4'
+        'ngx-indexed-db@22.0.0>@angular/core': '22.3.4'

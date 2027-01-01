@@ -1,118 +1,179 @@
-# IPTVnator - IPTV Player Application
+# IPTVnator
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/4gray/iptvnator/electron/src/assets/icons/favicon.256x256.png" alt="IPTVnator icon" title="Free IPTV player application" />
-</p>
-<p align="center">
-  <a href="https://github.com/4gray/iptvnator/releases"><img src="https://img.shields.io/github/release/4gray/iptvnator.svg?style=for-the-badge&logo=github" alt="Release"></a> 
-  <a href="https://github.com/4gray/iptvnator/releases"><img src="https://img.shields.io/github/v/release/4gray/iptvnator?include_prereleases&label=pre-release&logo=github&style=for-the-badge" /></a>
- <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/4gray/iptvnator/build-and-test.yaml?style=for-the-badge&logo=github"> <a href="https://github.com/4gray/iptvnator/releases"><img src="https://img.shields.io/github/downloads/4gray/iptvnator/total?style=for-the-badge&logo=github" alt="Releases"></a> <a href="https://codecov.io/gh/4gray/iptvnator"><img alt="Codecov" src="https://img.shields.io/codecov/c/github/4gray/iptvnator?style=for-the-badge"></a> <a href="https://t.me/iptvnator"><img src="https://img.shields.io/badge/telegram-iptvnator-blue?logo=telegram&style=for-the-badge" alt="Telegram"></a> <a href="https://bsky.app/profile/iptvnator.bsky.social"><img src="https://img.shields.io/badge/bluesky-iptvnator-darkblue?logo=bluesky&style=for-the-badge" alt="Bluesky"></a>
+  <img src="./apps/web/src/assets/icons/favicon.256x256.png" width="96" height="96" alt="IPTVnator icon" />
 </p>
 
-<a href="https://t.me/iptvnator">Telegram channel for discussions</a>
+**A free, open-source IPTV player for macOS, Windows, Linux and the browser.**
+Bring your M3U playlists, Xtream Codes account or Stalker portal to watch live
+TV, browse movies and series, and pick up where you left off.
 
-**IPTVnator** is a video player application that provides support for IPTV playlist playback (m3u, m3u8). The application allows users to import playlists using remote URLs or by uploading files from the local file system. Additionally, it supports EPG information in XMLTV format which can be provided via URL.
+**[Download](https://4gray.github.io/iptvnator/download/)** ·
+[Website](https://4gray.github.io/iptvnator/) ·
+[Getting started](https://4gray.github.io/iptvnator/guides/) ·
+[Gallery](docs/screenshots.md)
 
-The application is a cross-platform, open-source project built with Electron (currently migrating to Tauri) and Angular.
+[![Release](https://img.shields.io/github/v/release/4gray/iptvnator)](https://github.com/4gray/iptvnator/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/4gray/iptvnator/ci.yml?branch=master&label=CI)](https://github.com/4gray/iptvnator/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/4gray/iptvnator/total)](https://github.com/4gray/iptvnator/releases)
 
-⚠️ Note: IPTVnator does not provide any playlists or other digital content. The channels and pictures in the screenshots are for demonstration purposes only.
+![IPTVnator live channels with the inline player and program timeline](./apps/website/public/screenshots/screenshot-player.webp)
 
-![IPTVnator: Channels list, player and epg list](./iptv-dark-theme.png)
-
-## Features
-
-- M3u and M3u8 playlist support 📺
-- Xtream Code (XC) and Stalker portal (STB) support
-- External player support - MPV, VLC
-- Add playlists from the file system or remote URLs 📂
-- Automatic playlist updates on application startup
-- Channel search functionality 🔍
-- EPG support (TV Guide) with detailed information
-- TV archive/catchup/timeshift functionality
-- Group-based channel list
-- Favorite channels management
-- Global favorites aggregated from all playlists
-- HTML video player with HLS.js support or Video.js-based player
-- Internationalization with support for 8 languages (English, Russian, German, Korean, Spanish, Chinese, French, Italian)
-- Custom "User Agent" header configuration for playlists
-- Light and Dark themes
-- Docker version available for self-hosting
-
-## Screenshots:
-
-| Welcome screen: Playlists overview                           | Main player interface with channels sidebar and video player                |
-| :----------------------------------------------------------: | :-------------------------------------------------------: |
-| ![Welcome screen: Playlists overview](./playlists.png)       | ![Sidebar with channel and video player](./iptv-main.png) |
-| Welcome screen: Add playlist via file upload                | Welcome screen: Add playlist via URL                      |
-| ![Welcome screen: Add playlist via file upload](./iptv-upload.png) | ![Welcome screen: Add playlist via URL](./upload-via-url.png)             |
-| EPG Sidebar: TV guide on the right side                | General application settings
-| ![EPG: TV guide on the right side](./iptv-epg.png) | ![General app settings](./iptv-settings.png) |
-| Playlist settings                |
-| ![Playlist settings](./iptv-playlist-settings.png) |  |
-
-*Note: First version of the application which was developed as a PWA is available in an extra git branch.*
+> [!IMPORTANT]
+> IPTVnator is a **player**: it does not provide or sell subscriptions, channels,
+> playlists or other media. Screenshots show demonstration content. Download
+> only from the [official website](https://4gray.github.io/iptvnator/) or
+> [GitHub Releases](https://github.com/4gray/iptvnator/releases).
+> [Learn about unofficial websites](https://4gray.github.io/iptvnator/blog/beware-unofficial-iptvnator-websites/).
 
 ## Download
 
-Download the latest version of the application for macOS, Windows, and Linux from the [release page](https://github.com/4gray/iptvnator/releases).
+Get the latest stable desktop release from the
+[download page](https://4gray.github.io/iptvnator/download/) or
+[GitHub Releases](https://github.com/4gray/iptvnator/releases).
 
-Alternatively, you can install the application using one of the following package managers:
+| macOS | Windows | Linux |
+| --- | --- | --- |
+| [Apple Silicon / Intel](https://4gray.github.io/iptvnator/download/macos/) | [Installer / portable](https://4gray.github.io/iptvnator/download/windows/) | [AppImage, deb, rpm and more](https://4gray.github.io/iptvnator/download/linux/) |
 
-### Snap
+For package-manager commands, experimental Linux Embedded MPV support and
+nightly builds, see [Installation](docs/installation.md).
 
-```shell
-$ sudo snap install iptvnator
+## Features
+
+- **Your sources together:** local or remote M3U/M3U8 playlists, Xtream Codes,
+  and Stalker / Ministra portals.
+- **Live TV:** channel groups, search and favorites, with a multi-channel
+  programme guide for M3U and Xtream. XMLTV imports and catch-up run on desktop.
+- **Movies and series:** posters, seasons, watch history and resume positions;
+  optional TMDB metadata with your own API key.
+- **Playback options:** built-in web players, external MPV/VLC/IINA and
+  experimental Embedded MPV on desktop.
+- **Watch later:** desktop downloads for movies and episodes, plus
+  continue-watching and favorites across sources.
+- **Make it yours:** light and dark themes, 21 language options, keyboard
+  shortcuts and a command palette (`Ctrl/Cmd+K`).
+- **Use your screen:** desktop apps, a self-hosted PWA and a phone remote for
+  the desktop player.
+
+[Full feature list and platform limits](docs/features.md) ·
+[Keyboard shortcuts](docs/keyboard-shortcuts.md) ·
+[All screenshots](docs/screenshots.md)
+
+## Self-hosted PWA
+
+Run the browser app and its backend together with Docker:
+
+```bash
+docker compose -f docker/docker-compose.yml up --build -d
 ```
 
-### Arch
+Open <http://localhost:4333>. No separate backend container is needed. You can
+also [run a server from the desktop app](docker/README.md#run-the-server-from-the-desktop-app).
+Connected clients can share sources. Favorites, Recently Viewed and supported
+watch progress each have their own synchronization opt-in. A household can add
+profiles, so each person keeps their own favorites, history and progress; a kids
+profile keeps the parental lock on.
 
-Also available as an Arch PKG, [iptvnator-bin](https://aur.archlinux.org/packages/iptvnator-bin/), in the AUR (using your favourite AUR-helper, .e.g. `yay`)
-```shell
-$ yay -S iptvnator-bin
-```
+The PWA does not include M3U XMLTV, Embedded MPV, managed external-player
+launching, the download manager or Electron remote-control features.
+See [Docker setup and client connections](docker/README.md) for configuration,
+reverse proxies, playback troubleshooting and platform limits.
 
-### Gentoo
+## Smart TV
 
-You can install IPTVnator from the [gentoo-zh overlay](https://github.com/microcai/gentoo-zh)
+### LG webOS and Samsung Tizen
 
-```shell
-sudo eselect repository enable gentoo-zh
-sudo emerge --sync gentoo-zh
-sudo emerge iptvnator-bin
-```
+LG webOS and Samsung Tizen share a dedicated, experimental TV client for M3U,
+Xtream Codes and Stalker / Ministra sources. It connects to your sources without
+a separate server; Stalker portals on Samsung TVs, phone setup and the shared
+source library use a compatible IPTVnator web backend. Developer Mode works
+without root.
 
-[![Get it from the Snap Store](https://snapcraft.io/static/images/badges/en/snap-store-black.svg)](https://snapcraft.io/iptvnator)
+- [LG webOS installation](apps/tv/README.md#installation)
+- [Samsung Tizen installation and signing](apps/tv/tizen/README.md)
 
-<a href="https://github.com/sponsors/4gray" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-green.png" alt="Buy Me A Coffee" width="185"></a>
+**LG webOS with Homebrew Channel**
 
-## How to Build and Develop
+On an already-rooted LG, open **Homebrew Channel → Settings → Add repository**
+and add either or both URLs once:
 
-Requirements: 
-* Node.js with npm
-* Rust (required for tauri)
+| Channel | Repository URL | App to select |
+| --- | --- | --- |
+| Stable | `https://4gray.github.io/iptvnator/webos/repo.json` | IPTVnator TV |
+| Nightly | `https://4gray.github.io/iptvnator/webos/nightly/repo.json` | IPTVnator TV Nightly |
 
-1. Clone this repository and install project dependencies:
-   ```
-   $ npm install
-   ```
+Return to the app list, select the app and choose **Install → Launch**.
+Reopen Homebrew Channel and select **Update** on that app for new builds.
+Nightly follows the latest successfully published build from `master` and
+may contain bugs. You can keep Stable installed. Each app has its own
+local settings and playlists, so set up your sources separately.
 
-2. Start the application:
-   ```
-   $ npm run tauri dev
-   ```
+You are responsible for changes to your TV. Read the
+[installation precautions and version checks](apps/tv/README.md#install-with-homebrew-channel)
+before installing.
 
-This will open the Tauri version in a separate window, while the PWA version will be available at http://localhost:4200.
+**Connecting your sources**
 
-To run only the Angular app without Tauri, use:
+Add sources from your phone by scanning a QR code, or connect the TV to your
+self-hosted IPTVnator source library. Favorites, history and resume positions
+currently stay on the TV.
 
-  ```
-  $ npm run serve
-  ```
+See the [TV README](apps/tv/README.md) for compatibility, phone setup, source
+synchronization and screenshots.
 
-## Disclaimer
+### Fire TV / Android TV shell (experimental)
 
-**IPTVnator doesn't provide any playlists or other digital content.**
+The Android shell bundles the same PWA used in the browser with an embedded
+backend. It's designed primarily for Fire TV Stick and Android TV devices with a
+D-pad remote. You can try it on tablets. Compact phone screens still need layout
+work.
 
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-13-orange.svg?style=flat-square)](#contributors)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
+The `Build TV shell APK` workflow can publish a GitHub release, marked as a
+pre-release by default. For APK builds, installation and remote controls, see
+the [Android shell guide](./tv-shell/README.md).
+
+### Enigma2 receivers
+
+Dreaminator is a standalone IPTV plugin and browser-based playlist manager for
+Enigma2 receivers. Organize channels in a browser and watch with the receiver's
+remote. Tested on the Dreambox DM520 and Vu+ Uno 4K SE.
+
+[Dreaminator on GitHub](https://github.com/4gray/dreaminator) ·
+[Dreaminator on the IPTVnator blog](https://4gray.github.io/iptvnator/blog/dreaminator-enigma2/)
+
+## Help and development
+
+- [User guides](https://4gray.github.io/iptvnator/guides/) — sources, EPG,
+  playback, downloads and updates.
+- [Troubleshooting](docs/troubleshooting.md) — macOS and Linux startup fixes.
+- [Build and develop](docs/development/README.md) — Node/pnpm setup, local
+  Electron/PWA runs and diagnostics.
+- [Developer and agent documentation](docs/maintenance/agent-context-map.md) —
+  subsystem contracts; [AGENTS.md](AGENTS.md) and the
+  [agent workflow](docs/development/agent-workflow.md) cover contribution rules.
+- [Report a bug](https://github.com/4gray/iptvnator/issues) or join
+  [Telegram](https://t.me/iptvnator) / [Bluesky](https://bsky.app/profile/iptvnator.bsky.social).
+
+## Support the project
+
+Support development through [GitHub Sponsors](https://github.com/sponsors/4gray),
+[Ko-fi](https://ko-fi.com/4gray), or a star on GitHub.
+
+## Contributors
+
+[![GitHub commit contributors](https://img.shields.io/github/contributors/4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
+
+<details>
+<summary>Show contributors</summary>
+
+[![Contributor avatars](https://contrib.rocks/image?repo=4gray/iptvnator)](https://github.com/4gray/iptvnator/graphs/contributors)
+
+</details>
+
+## License and trademark
+
+The source code is [MIT licensed](LICENSE.md). The IPTVnator name and logo are
+unregistered trademarks of the project owner and are not covered by that
+license. Forks and redistributions, including app-store submissions, must use
+a different name and their own icon. See [TRADEMARK.md](TRADEMARK.md).

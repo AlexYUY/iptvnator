@@ -1,0 +1,86 @@
+<form [formGroup]="form">
+    <app-field
+        [label]="'HOME.URL_UPLOAD.PLAYLIST_URL' | translate"
+        [error]="'HOME.URL_UPLOAD.URL_VALIDATION_ERROR' | translate"
+    >
+        <input
+            #urlInput
+            appFieldControl
+            type="url"
+            formControlName="playlistUrl"
+            placeholder="https://provider.example/playlist.m3u8"
+            (paste)="onPaste($event)"
+        />
+    </app-field>
+    <ng-content />
+    <div class="xtream-suggestion-slot" aria-live="polite">
+        @if (xtreamSuggestion()) {
+            <div class="xtream-suggestion" data-test-id="xtream-url-suggestion">
+                <div>
+                    <p class="xtream-suggestion__title">
+                        {{
+                            'HOME.URL_UPLOAD.XTREAM_SUGGESTION_TITLE'
+                                | translate
+                        }}
+                    </p>
+                    <p class="xtream-suggestion__description">
+                        {{
+                            'HOME.URL_UPLOAD.XTREAM_SUGGESTION_DESCRIPTION'
+                                | translate
+                        }}
+                    </p>
+                </div>
+                <button
+                    mat-button
+                    type="button"
+                    [disabled]="form.disabled"
+                    (click)="useXtream()"
+                >
+                    {{ 'HOME.URL_UPLOAD.SET_UP_XTREAM' | translate }}
+                </button>
+            </div>
+        }
+    </div>
+    <app-field [label]="'HOME.XTREAM_PLAYLIST.TITLE' | translate">
+        <input
+            appFieldControl
+            type="text"
+            formControlName="playlistName"
+            [placeholder]="'HOME.XTREAM_PLAYLIST.TITLE_PLACEHOLDER' | translate"
+        />
+    </app-field>
+    <details
+        class="app-dialog-disclosure"
+        data-test-id="url-advanced-settings"
+        [appRevealDetails]="!!userAgent().trim()"
+    >
+        <summary>
+            {{ 'HOME.ADD_PLAYLIST.ADDITIONAL_SETTINGS' | translate }}
+        </summary>
+        <div class="app-dialog-disclosure__fields">
+            <app-field
+                [label]="'HOME.PLAYLISTS.INFO_DIALOG.USER_AGENT' | translate"
+                [hint]="
+                    'HOME.PLAYLISTS.INFO_DIALOG.CUSTOM_USER_AGENT' | translate
+                "
+            >
+                <input
+                    appFieldControl
+                    type="text"
+                    formControlName="userAgent"
+                    placeholder="VLC/3.0.20 LibVLC/3.0.20"
+                />
+            </app-field>
+            @if (!isDesktop) {
+                <p class="url-server-note cors-note">
+                    {{ 'HOME.URL_UPLOAD.CORS_NOTE' | translate }}
+                </p>
+            }
+        </div>
+    </details>
+    @if (!isDesktop) {
+        <p class="url-server-note">
+            {{ 'HOME.URL_UPLOAD.SERVER_SUMMARY' | translate }}
+        </p>
+    }
+</form>

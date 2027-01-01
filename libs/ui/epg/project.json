@@ -1,0 +1,32 @@
+{
+    "name": "ui-epg",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/ui/epg/src",
+    "prefix": "lib",
+    "projectType": "library",
+    "tags": ["scope:shared", "domain:playback", "type:ui"],
+    "implicitDependencies": ["ui-styles"],
+    "targets": {
+        "test": {
+            "executor": "nx:run-commands",
+            "metadata": { "technologies": ["vitest"] },
+            "options": {
+                "env": {
+                    "IPTVNATOR_TEST_ROOT": "{projectRoot}",
+                    "TZ": "Europe/Berlin"
+                }
+            }
+        },
+        "lint": {
+            "inputs": [
+                "default",
+                "^default",
+                "{workspaceRoot}/.eslintrc.json",
+                "{workspaceRoot}/.eslintignore",
+                "{workspaceRoot}/eslint.config.mjs",
+                "{workspaceRoot}/tools/eslint-rules/**/*",
+                "{workspaceRoot}/tools/eslint/**/*"
+            ]
+        }
+    }
+}

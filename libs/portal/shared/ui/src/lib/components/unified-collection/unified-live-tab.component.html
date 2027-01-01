@@ -1,0 +1,179 @@
+<div
+    class="sidebar"
+    [class.sidebar-collapsed]="isSidebarCollapsed()"
+    [attr.inert]="isSidebarCollapsed() ? '' : null"
+    [class.sidebar--reloading]="reloading()"
+    appResizable
+    [minWidth]="250"
+    [maxWidth]="600"
+    [defaultWidth]="360"
+    storageKey="unified-live-tab-sidebar-width"
+>
+    <app-global-favorites-list
+        [channels]="channelsForList()"
+        [folderView]="folderView()"
+        [mode]="mode()"
+        [showEpg]="epgVisibility.any"
+        [favoriteUids]="favoriteUids()"
+        [epgMap]="epgMap()"
+        [progressTick]="progressTick()"
+        [activeUid]="activeUid()"
+        [searchTermInput]="searchTerm()"
+        [searchClearable]="true"
+        (clearSearchRequested)="clearSearch()"
+        [draggable]="mode() === 'favorites'"
+        [sortMode]="sortMode()"
+        (channelSelected)="onChannelSelected($event)"
+        (playbackRequested)="onChannelPlaybackRequested($event)"
+        (channelsReordered)="onReorder($event)"
+        (epgMappingChanged)="onEpgMappingChanged()"
+        (favoriteToggled)="onFavoriteToggled($event)"
+        (removeRequested)="onRemoveRequested($event)"
+        (openInPlaylistRequested)="onOpenInPlaylistRequested($event)"
+    />
+</div>
+
+<div class="content-container">
+    @if (activeDetail()) {
+        @if (shouldUseInlinePlayer()) {
+            <div
+                class="video-player"
+                [class.video-player--radio]="isRadioSelection()"
+            >
+                @if (isRadioSelection()) {
+                    <button
+                        mat-icon-button
+                        (click)="onClose()"
+                        class="radio-close-btn"
+                        [attr.aria-label]="'PORTALS.CLOSE_PLAYER' | translate"
+                    >
+                        <mat-icon>close</mat-icon>
+                    </button>
+
+                    <app-audio-player
+                        [url]="currentStreamUrl()"
+                        [icon]="
+                            activeRadioChannel()?.tvg?.logo ??
+                            activeDetail()?.playback?.thumbnail ??
+                            ''
+                        "
+                        [channelName]="
+                            activeRadioChannel()?.name ||
+                            activeDetail()?.playback?.title ||
+                            ''
+                        "
+                        [playbackSessionKey]="playbackSessionKey()"
+                    />
+                } @else {
+                    <app-web-player-view
+                        [playbackSessionKey]="playbackSessionKey()"
+                        [streamUrl]="currentStreamUrl()"
+                        [title]="activeDetail()?.playback?.title ?? ''"
+                        [playback]="inlinePlayback()"
+                        [resolveFreshLivePlayback]="
+                            activeItem()?.sourceType === 'stalker' &&
+                            inlinePlayback()?.isLive === true
+                                ? selection.freshPlayback
+                                : null
+                        "
+                        [playerOverride]="inlinePlayer()"
+                        [timelineSegments]="catchupTimelineSegments()"
+                        [recordingMetadata]="recordingMetadata()"
+                        (externalFallbackRequested)="
+                            handleExternalFallbackRequest($event)
+                        "
+                        (recordingStopped)="onRecordingStopped($event)"
+                    />
+                }
+            </div>
+        }
+
+        @if (showsEpgPanel()) {
+            <div
+                class="epg"
+                [class.epg--inline]="shouldUseInlinePlayer()"
+                [class.epg--list]="epgPanel.viewMode() === 'list'"
+                [class.epg-collapsed]="
+                    shouldUseInlinePlayer() && epgPanel.isCollapsed()
+                "
+            >
+                <div class="epg-content">
+                    <app-live-epg-panel
+                        [viewMode]="epgPanel.viewMode()"
+                        [programs]="timelinePrograms()"
+                        [offsetMinutes]="epgOffsetMinutes()"
+                        [channelName]="timelineChannelName()"
+                        [channelLogo]="timelineChannelLogo()"
+                        [archiveContextKey]="archiveContextKey()"
+                        [archivePlaybackAvailable]="timelineArchiveAvailable()"
+                        [archiveNoticeKey]="timelineArchiveNoticeKey()"
+                        [archiveDays]="timelineArchiveDays()"
+                        [activeProgram]="activeTimeshiftProgram()"
+                        [isLivePlayback]="!activeTimeshift()"
+                        [selectedDate]="epgPanel.selectedDate()"
+                        [collapsed]="
+                            shouldUseInlinePlayer() && epgPanel.isCollapsed()
+                        "
+                        [summary]="liveEpgPanelSummary()"
+                        [summaryLabelKey]="liveEpgPanelSummaryLabelKey()"
+                        (programActivated)="onTimelineProgramActivated($event)"
+                        (returnToLive)="returnToLivePlayback()"
+                        (selectedDateChange)="epgPanel.selectDate($event)"
+                        (collapsedChange)="epgPanel.setCollapsed($event)"
+                    >
+                        <!-- ngProjectAs: a control-flow block only reaches
+                             a selected slot when the wrapper names it -->
+                        <ng-container ngProjectAs="[epgToolbarAction]">
+                            @if (openInPlaylistTarget()) {
+                                <app-open-in-playlist-chip
+                                    [playlistName]="openInPlaylistName()"
+                                    (activated)="openActiveItemInPlaylist()"
+                                />
+                            }
+                        </ng-container>
+                    </app-live-epg-panel>
+                </div>
+            </div>
+        }
+    } @else {
+        @if (isSidebarCollapsed()) {
+            <app-channel-list-hidden-state
+                (restore)="restoreSidebarRequested.emit()"
+            />
+        } @else if (
+            searchMatchedNothing() ||
+            (folderView()?.currentFolder() &&
+                !folderView()?.hasFolderAssignments())
+        ) {
+            <!-- The list already explains an empty folder or search and
+                 offers a way out. There is no channel to select. -->
+        } @else {
+            <app-standby-panel
+                [heading]="'CHANNELS.SELECT_CHANNEL_TITLE' | translate"
+                [description]="'CHANNELS.SELECT_CHANNEL_HINT' | translate"
+            />
+        }
+    }
+</div>
+
+<!-- Stamped into the player's fullscreen channel panel (FULLSCREEN_CHANNEL_PANEL). -->
+<ng-template #fullscreenChannelPanel let-searchTerm="searchTerm">
+    <app-global-favorites-list
+        [channels]="fullscreenPanelChannels()"
+        [mode]="mode()"
+        [showEpg]="epgVisibility.any"
+        [favoriteUids]="favoriteUids()"
+        [epgMap]="epgMap()"
+        [progressTick]="progressTick()"
+        [activeUid]="activeUid()"
+        [searchTermInput]="searchTerm()"
+        [draggable]="false"
+        [sortMode]="sortMode()"
+        (channelSelected)="onChannelSelected($event)"
+        (playbackRequested)="onChannelPlaybackRequested($event)"
+        (epgMappingChanged)="onEpgMappingChanged()"
+        (favoriteToggled)="onFavoriteToggled($event)"
+        (removeRequested)="onRemoveRequested($event)"
+        (openInPlaylistRequested)="onOpenInPlaylistRequested($event)"
+    />
+</ng-template>

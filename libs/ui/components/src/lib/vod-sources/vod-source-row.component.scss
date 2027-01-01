@@ -1,0 +1,92 @@
+@use 'source-tag' as tag;
+@use '../../../../styles/app-controls' as controls;
+
+:host {
+    display: block;
+    container-type: inline-size;
+}
+
+.source-row {
+    @include tag.source-line;
+}
+
+.source-row__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--app-body-color);
+    font-size: 18px;
+    line-height: 18px;
+}
+
+.source-row__info {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-width: 0;
+
+    // The playback error panel is too narrow for one line: values go below.
+    @container (max-width: 480px) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+}
+
+.source-row__name-line {
+    display: flex;
+    // Shrinks before the values do: they are the deciding information, the
+    // label only has to stay recognizable.
+    flex: 1 1 auto;
+    align-items: baseline;
+    gap: var(--app-space-2);
+    min-width: 0;
+}
+
+.source-row__name {
+    @include tag.source-ellipsis;
+
+    color: var(--app-on-surface);
+    font-size: var(--app-text-sm);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.source-row__portal {
+    flex: none;
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+}
+
+.source-row__title {
+    @include tag.source-ellipsis;
+
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+}
+
+.source-row__badge {
+    @include tag.source-badge;
+}
+
+.source-row__tags {
+    @include tag.source-values;
+
+    @container (max-width: 480px) {
+        justify-content: flex-start;
+        margin-inline-start: 0;
+    }
+}
+
+.source-row__actions {
+    @include tag.source-actions;
+}
+
+.source-row__action {
+    @include tag.source-action;
+}
+
+.source-tag--action {
+    @include controls.ghost-button;
+}

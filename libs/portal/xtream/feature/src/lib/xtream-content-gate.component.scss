@@ -1,0 +1,13 @@
+.xtream-content-gate {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+// The signal screen fills the pane edge to edge and never scrolls.
+.xtream-content-gate--signal {
+    overflow: hidden;
+}

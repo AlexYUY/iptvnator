@@ -1,0 +1,50 @@
+@use 'source-tag' as tag;
+
+:host {
+    display: block;
+}
+
+.copy-row {
+    @include tag.source-line;
+}
+
+.copy-row__main {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: var(--app-space-2);
+    min-width: 0;
+}
+
+// The parsed language, ahead of the title so it can be scanned down a column
+// of copies instead of read out of every title.
+.copy-row__lang {
+    flex: none;
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+    font-weight: 600;
+}
+
+.copy-row__title {
+    @include tag.source-ellipsis;
+
+    color: var(--app-on-surface);
+    font-size: var(--app-text-sm);
+    line-height: 1.4;
+}
+
+.copy-row__badge {
+    @include tag.source-badge;
+}
+
+.copy-row__tags {
+    @include tag.source-values;
+}
+
+.copy-row__actions {
+    @include tag.source-actions;
+}
+
+.copy-row__action {
+    @include tag.source-action;
+}

@@ -1,0 +1,131 @@
+<section class="sources-page" [class.sources-page--empty]="!hasPlaylists()">
+    @if (hasPlaylists()) {
+        <header class="sources-header">
+            <div class="sources-header__title">
+                <h1 class="sources-title">{{ title() }}</h1>
+                <span class="sources-count" data-test-id="sources-count">{{
+                    visibleCount()
+                }}</span>
+            </div>
+            <div class="sources-header__actions">
+                @if (canCleanSources()) {
+                    <button
+                        mat-flat-button
+                        type="button"
+                        class="sources-action cleanup-trigger"
+                        [attr.aria-label]="'SOURCE_CLEANUP.TITLE' | translate"
+                        [matTooltip]="'SOURCE_CLEANUP.TITLE' | translate"
+                        (click)="openCleanup()"
+                    >
+                        <mat-icon>cleaning_services</mat-icon>
+                        <span>{{ 'SOURCE_CLEANUP.ACTION' | translate }}</span>
+                        @if (failingCount() > 0) {
+                            <span class="sources-action__count">{{
+                                failingCount()
+                            }}</span>
+                        }
+                    </button>
+                }
+                <button
+                    mat-flat-button
+                    type="button"
+                    class="sources-action"
+                    data-test-id="sources-edit-channels"
+                    (click)="editChannels()"
+                >
+                    <mat-icon>view_column</mat-icon>
+                    {{ 'CHANNEL_VISIBILITY.EDIT_CHANNELS' | translate }}
+                </button>
+                <button
+                    mat-flat-button
+                    type="button"
+                    class="sources-action sort-trigger"
+                    [matMenuTriggerFor]="sortMenu"
+                    [attr.aria-label]="
+                        ('WORKSPACE.REFINE_SORT_SECTION' | translate) +
+                        ': ' +
+                        activeSortLabel()
+                    "
+                >
+                    <mat-icon>sort</mat-icon>
+                    <span class="sort-label">
+                        {{
+                            activeSort().compact?.labelKey ??
+                                activeSort().translationKey | translate
+                        }}
+                        @if (activeSort().compact; as compact) {
+                            <mat-icon class="sort-label__direction">{{
+                                compact.icon
+                            }}</mat-icon>
+                        }
+                    </span>
+                    <mat-icon class="sort-trigger__chevron" iconPositionEnd
+                        >expand_more</mat-icon
+                    >
+                </button>
+                <mat-menu #sortMenu="matMenu" xPosition="before">
+                    <div
+                        role="group"
+                        [attr.aria-label]="
+                            'WORKSPACE.REFINE_SORT_SECTION' | translate
+                        "
+                    >
+                        @for (option of sortOptions; track $index) {
+                            <button
+                                mat-menu-item
+                                type="button"
+                                [appMenuItemRadio]="isSortActive(option)"
+                                [attr.aria-label]="
+                                    option.translationKey | translate
+                                "
+                                (click)="setSortOption(option)"
+                            >
+                                <mat-icon appMenuItemRadioCheck>check</mat-icon>
+                                <span class="sort-label">
+                                    {{
+                                        option.compact?.labelKey ??
+                                            option.translationKey | translate
+                                    }}
+                                    @if (option.compact; as compact) {
+                                        <mat-icon
+                                            class="sort-label__direction"
+                                            >{{ compact.icon }}</mat-icon
+                                        >
+                                    }
+                                </span>
+                            </button>
+                        }
+                    </div>
+                    @if (showFailingFirst) {
+                        <mat-divider role="separator" />
+                        <button
+                            mat-menu-item
+                            type="button"
+                            role="menuitemcheckbox"
+                            class="sort-failing-first"
+                            [attr.aria-checked]="failingFirst()"
+                            (click)="toggleFailingFirst()"
+                        >
+                            <mat-icon
+                                [class.sort-failing-first__check--off]="
+                                    !failingFirst()
+                                "
+                                >check</mat-icon
+                            >
+                            <span>{{
+                                'HOME.SORT_OPTIONS.FAILING_FIRST' | translate
+                            }}</span>
+                        </button>
+                    }
+                </mat-menu>
+            </div>
+        </header>
+    }
+    <div class="sources-content app-scrollbar">
+        <app-recent-playlists
+            [searchQueryInput]="searchQuery()"
+            (addPlaylistClicked)="onAddPlaylist($event)"
+            (pasteSubmitted)="onPaste($event)"
+        />
+    </div>
+</section>

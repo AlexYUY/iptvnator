@@ -1,0 +1,127 @@
+<div class="context-column">
+    <app-category-rail-header
+        #railHeader
+        [heading]="title()"
+        [showSearch]="showCategoryListActions()"
+        [showSort]="showCategoryListActions()"
+        [actionsDisabled]="!canSearchCategories()"
+        [(searchOpen)]="isSearchOpen"
+        [(searchTerm)]="categorySearchTerm"
+        [sortMode]="categorySortMode()"
+        (sortModeChange)="setCategorySortMode($event)"
+        [showManage]="isXtreamCategories() || isStalkerCategories()"
+        [manageDisabled]="
+            !canManageXtreamCategories() && !canManageStalkerCategories()
+        "
+        manageTestId="context-manage-categories"
+        (manageRequested)="
+            isStalkerCategories()
+                ? openManageStalkerCategories()
+                : openManageCategories()
+        "
+        [showHide]="canHideCategories()"
+        hideTestId="context-hide-categories"
+        (hideRequested)="hideCategories()"
+    />
+
+    @if (isXtreamCategories()) {
+        @if (isXtreamCategoryLoading()) {
+            <div class="context-skeleton" aria-hidden="true">
+                @for (row of skeletonRows; track row) {
+                    <div class="context-skeleton__row">
+                        <span class="context-skeleton__dot"></span>
+                        <span
+                            class="context-skeleton__label"
+                            [style.width.%]="skeletonLabelWidths[row]"
+                        ></span>
+                        <span class="context-skeleton__count"></span>
+                    </div>
+                }
+            </div>
+        } @else {
+            <app-workspace-context-category-view
+                [columnHandoff]="presentation() === 'sidebar'"
+                [items]="filteredXtreamCategories()"
+                [selectedCategoryId]="xtreamSelectedCategoryId() ?? '*'"
+                [itemCounts]="xtreamCategoryItemCounts()"
+                [showCounts]="true"
+                [countDisplayMode]="xtreamCountDisplayMode()"
+                [interactionEnabled]="isXtreamCategoryInteractionEnabled()"
+                [statusText]="xtreamStatusText()"
+                (categoryClicked)="onXtreamCategoryClicked($event)"
+                (categoryContextMenuRequested)="
+                    onCategoryContextMenu('xtreams', $event)
+                "
+            />
+        }
+    } @else if (isStalkerCategories()) {
+        @if (isStalkerCategoryLoading()) {
+            <div class="context-skeleton" aria-hidden="true">
+                @for (row of skeletonRows; track row) {
+                    <div class="context-skeleton__row">
+                        <span class="context-skeleton__dot"></span>
+                        <span
+                            class="context-skeleton__label"
+                            [style.width.%]="skeletonLabelWidths[row]"
+                        ></span>
+                        <span class="context-skeleton__count"></span>
+                    </div>
+                }
+            </div>
+        } @else if (isStalkerCategoryFailed()) {
+            <app-state-view
+                variant="error"
+                size="panel"
+                [headingLevel]="3"
+                [heading]="
+                    'WORKSPACE.CONTEXT.LOAD_CATEGORIES_ERROR' | translate
+                "
+                [description]="stalkerCategoryErrorDescription()"
+                [retryable]="true"
+                (retry)="retryStalkerCategories()"
+            />
+        } @else {
+            <app-workspace-context-category-view
+                [columnHandoff]="presentation() === 'sidebar'"
+                [items]="stalkerRailCategories()"
+                [selectedCategoryId]="$any(stalkerSelectedCategoryId())"
+                [itemCounts]="stalkerCategoryItemCounts()"
+                [showCounts]="stalkerShowCounts()"
+                [countDisplayMode]="stalkerCountDisplayMode()"
+                [omitMissingCounts]="true"
+                (categoryClicked)="onStalkerCategoryClicked($any($event))"
+                (categoryContextMenuRequested)="
+                    onCategoryContextMenu('stalker', $event)
+                "
+            />
+        }
+    }
+
+    @if (withheldCategoryCount() > 0 || withholdsAllCategories()) {
+        <button
+            type="button"
+            class="context-locked-row"
+            data-test-id="context-locked-categories"
+            (click)="requestParentalUnlock()"
+            [attr.aria-label]="'PARENTAL_LOCK.UNLOCK_TO_SHOW' | translate"
+        >
+            <mat-icon>lock</mat-icon>
+            <span class="context-locked-row__label">
+                {{
+                    withholdsAllCategories()
+                        ? ('PARENTAL_LOCK.LOCKED_COUNT' | translate)
+                        : ('PARENTAL_LOCK.LOCKED_CATEGORIES_ROW'
+                          | translate: { count: withheldCategoryCount() })
+                }}
+            </span>
+            <span class="context-locked-row__hint">
+                {{ 'PARENTAL_LOCK.UNLOCK_TO_SHOW' | translate }}
+            </span>
+        </button>
+    }
+</div>
+
+<app-category-lock-menu
+    #categoryLockMenu
+    (toggleRequested)="onCategoryLockToggle($event)"
+/>

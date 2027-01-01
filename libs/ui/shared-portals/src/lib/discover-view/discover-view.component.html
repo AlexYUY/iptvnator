@@ -1,0 +1,49 @@
+<div class="discover-view">
+    <header class="discover-view__header">
+        <h1>{{ 'XTREAM.DISCOVER_TITLE' | translate }}</h1>
+        <div class="discover-view__facets">
+            <span class="discover-view__facet-chip">
+                {{ mediaTypeLabelKey() | translate }}
+            </span>
+            @for (label of facetLabels(); track label) {
+                <span class="discover-view__facet-chip">{{ label }}</span>
+            }
+        </div>
+    </header>
+
+    @if (!tmdbEnabled()) {
+        <app-standby-view
+            role="status"
+            mascot="tmdb-off"
+            [plate]="'SETTINGS.TMDB' | translate"
+            data-test-id="discover-disabled"
+            [heading]="'XTREAM.DISCOVER_DISABLED' | translate"
+            [actionLabel]="'WORKSPACE.SHELL.OPEN_SETTINGS' | translate"
+            (action)="openTmdbSettings()"
+        />
+    } @else if (isLoading()) {
+        <div class="discover-view__loading">
+            <mat-spinner diameter="40" />
+        </div>
+    } @else if (loadFailed()) {
+        <app-state-view
+            variant="error"
+            data-test-id="discover-error"
+            [retryable]="true"
+            [heading]="'XTREAM.DISCOVER_ERROR' | translate"
+            (retry)="retryRequested.emit()"
+        />
+    } @else {
+        <app-title-results
+            headingKey="XTREAM.DISCOVER_RESULTS"
+            emptyMessageKey="XTREAM.DISCOVER_EMPTY"
+            [items]="items()"
+            [isMatching]="isMatching()"
+            [showAvailabilityFilter]="showAvailabilityFilter()"
+            [showScopeToggle]="showScopeToggle()"
+            [scope]="scope()"
+            (scopeChanged)="scopeChanged.emit($event)"
+            (itemClicked)="itemClicked.emit($event)"
+        />
+    }
+</div>

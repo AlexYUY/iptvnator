@@ -1,0 +1,282 @@
+@use '../../../../styles/app-controls' as controls;
+@use '../../../../styles/focus-ring';
+
+// The popover is height-capped by its overlay to the space beside the anchor,
+// so everything from the host down must let the list — and only the list —
+// give way and scroll. Header, toolbar, chips and footer stay visible.
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+}
+
+// Self-sufficient surface: the popover body is also dropped straight into the
+// playback error screen, where there is no menu panel to supply a background.
+.sources-menu {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    padding: var(--app-space-2);
+    border-radius: var(--app-radius-2xl);
+    background: var(--app-widget-bg, #161a22);
+    outline: 1px solid var(--app-line-strong);
+    color: var(--app-on-surface);
+}
+
+.sources-menu__header {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: var(--app-space-2-5);
+    // One height with and without the "check all" action.
+    min-height: 32px;
+    padding: var(--app-space-2) var(--app-space-2) var(--app-space-2);
+}
+
+.sources-menu__title {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--app-heading-color);
+    font-size: var(--app-text-lg);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sources-menu__hint {
+    flex: none;
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+}
+
+.sources-menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    // The one scrollable region. The overlay's bounding box caps the panel;
+    // the viewport fallback keeps a detached host (error screen) usable.
+    flex: 1 1 auto;
+    min-height: 80px;
+    max-height: min(56vh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+// Inside the height-capped overlay the bounding box is the limit; the local
+// viewport cap above would otherwise stop the list from using granted space.
+:host-context(.cdk-overlay-pane) .sources-menu__list {
+    max-height: none;
+}
+
+.sources-menu__footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--app-space-2);
+    margin-top: var(--app-space-1);
+    padding: var(--app-space-2-5) var(--app-space-2) var(--app-space-1);
+    border-top: 1px solid var(--app-widget-border);
+    color: var(--app-heading-color);
+    font-size: var(--app-text-sm);
+}
+
+.sources-menu__footer-label {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.sources-menu__toggle {
+    flex: none;
+    margin-left: auto;
+}
+
+.sources-menu__check-all {
+    @include controls.ghost-button;
+
+    flex: none;
+    margin-inline-start: auto;
+}
+
+.sources-menu__filter {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--app-space-2);
+    margin: 0 var(--app-space-2) var(--app-space-2);
+    padding: var(--app-space-1-5) var(--app-space-2-5);
+    border: 1px solid var(--app-widget-border);
+    border-radius: var(--app-radius-md);
+    background: var(--app-card-hover-bg);
+
+    &:focus-within {
+        border-color: var(--app-focus-ring);
+    }
+}
+
+.sources-menu__filter-icon {
+    flex: none;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+    color: var(--app-body-color);
+}
+
+.sources-menu__filter-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    outline: none;
+    color: var(--app-on-surface);
+    font: inherit;
+    font-size: var(--app-text-sm);
+
+    &::placeholder {
+        color: var(--app-body-color);
+    }
+}
+
+.sources-menu__section {
+    margin: var(--app-space-3) var(--app-space-2) var(--app-space-1);
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sources-menu__empty {
+    margin: 0;
+    padding: 18px 12px;
+    text-align: center;
+    color: var(--app-body-color);
+    font-size: var(--app-text-sm);
+}
+
+// ── Filter chips ────────────────────────────────────────────────────────────
+
+.sources-menu__chips {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--app-space-1-5);
+    padding: 0 var(--app-space-2) var(--app-space-2-5);
+}
+
+// Filters that combine, so chips and not the segmented control: each one is on
+// or off by itself.
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-1-5);
+    height: 28px;
+    padding: 0 var(--app-space-3);
+    border: 0;
+    border-radius: var(--app-radius-full);
+    background: color-mix(in srgb, var(--app-on-surface) 6%, transparent);
+    color: var(--app-body-color);
+    font: inherit;
+    font-size: var(--app-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        background 0.15s ease;
+
+    &:hover {
+        color: var(--app-heading-color);
+    }
+
+    &--on,
+    &--on:hover {
+        background: var(--app-list-selected-bg);
+        color: var(--app-selection-text-color);
+    }
+
+    &:focus-visible {
+        @include focus-ring.focus-ring-declarations;
+    }
+}
+
+.filter-chip__count {
+    font-variant-numeric: tabular-nums;
+}
+
+.sources-menu__reduced {
+    margin-inline-start: var(--app-space-1-5);
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+// The language filter: a `filter-chip` at the row's end that opens the
+// language menu, on while a language is picked.
+.sources-menu__lang {
+    min-width: 0;
+    max-width: 40%;
+    margin-inline-start: auto;
+    padding-inline-end: var(--app-space-2);
+}
+
+.sources-menu__lang-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sources-menu__lang-chevron {
+    @include controls.trigger-chevron;
+
+    .filter-chip--on & {
+        color: inherit;
+    }
+}
+
+// ── Versions of one source ──────────────────────────────────────────────────
+
+// Both start at the row's text column, past its icon: the source already named
+// itself on the row above, so its versions hang off that name.
+$text-column: 28px;
+
+.sources-menu__variants-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-1);
+    margin: 0 0 var(--app-space-0-5);
+    margin-inline-start: $text-column;
+    padding: var(--app-space-1) var(--app-space-2);
+    border: 0;
+    border-radius: var(--app-radius-sm);
+    background: none;
+    color: var(--app-body-color);
+    font: inherit;
+    font-size: var(--app-text-xs);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--app-heading-color);
+    }
+
+    &:focus-visible {
+        @include focus-ring.focus-ring-declarations;
+    }
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+        line-height: 14px;
+    }
+}
+
+.sources-menu__copies {
+    margin-bottom: var(--app-space-1);
+    padding-inline-start: $text-column;
+}

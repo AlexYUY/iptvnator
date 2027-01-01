@@ -1,0 +1,262 @@
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.settings-page > .error,
+.settings-page > [role='status'] {
+    flex-shrink: 0;
+}
+/*
+ * The settings root owns the page header (its phone setup belongs to this
+ * screen's focus order). A real flex column is supported by Chromium 53;
+ * the header and scrolling panels stay independently bounded.
+ */
+.settings-screen {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.settings-screen > .page-header {
+    order: -1;
+    flex-shrink: 0;
+}
+.settings-screen > .page-header .phone-setup {
+    margin: 0 var(--tv-space-3) 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.settings-workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+.settings-categories {
+    width: 340px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: var(--tv-focus-reach);
+    margin: -10px 22px -10px -10px;
+}
+.settings-categories button {
+    width: 100%;
+    min-height: var(--tv-list-row);
+    margin-bottom: var(--tv-space-1);
+    background: transparent;
+    padding: 8px 24px;
+}
+.settings-categories small {
+    font-size: var(--tv-type-eyebrow);
+    margin-top: 2px;
+}
+.settings-categories [aria-selected='true'] {
+    background: var(--tv-surface);
+}
+.settings-workspace > [role='tabpanel'] {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    background: var(--tv-surface);
+    border-radius: 24px;
+    padding: var(--tv-space-5);
+}
+.settings-workspace > [role='tabpanel'] > :first-child,
+.settings-workspace > [role='tabpanel'] > :first-child > :first-child {
+    margin-top: 0;
+}
+.settings-workspace .source-form,
+.settings-workspace .backend-connection {
+    max-width: 900px;
+}
+.settings-workspace section:last-child {
+    margin-bottom: 0;
+}
+.settings-workspace .source-form {
+    margin: 0;
+    border-top: 0;
+    padding-top: 0;
+}
+.settings-workspace .backend-connection {
+    margin: 0 0 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.compact-phone-setup > .muted {
+    display: none;
+}
+.compact-phone-setup .phone-pairing {
+    position: fixed;
+    z-index: 20;
+    top: 15%;
+    left: 25%;
+    right: 8%;
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 36px;
+    background: var(--tv-surface);
+    outline: 3px solid var(--tv-line);
+}
+.compact-phone-setup > [role='alert'] {
+    position: absolute;
+    right: 56px;
+    z-index: 21;
+    background: var(--tv-surface);
+    padding: 16px;
+    max-width: 600px;
+}
+@media (max-width: 1400px) {
+    .settings-categories {
+        width: 240px;
+        margin-right: 20px;
+    }
+    .settings-workspace > [role='tabpanel'] {
+        padding: 24px;
+    }
+}
+.diagnostics h2 {
+    margin-top: 0;
+}
+.diagnostics-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-gap: 0 var(--tv-space-4);
+    margin: var(--tv-space-3) 0 var(--tv-space-1);
+}
+.diagnostics-facts dd {
+    font-size: var(--tv-type-meta);
+}
+.diagnostics-actions button {
+    margin-right: var(--tv-space-2);
+}
+.log-entries {
+    list-style: none;
+    margin: var(--tv-space-3) 0 0;
+    padding: 0;
+    font-size: var(--tv-type-eyebrow);
+    line-height: 1.35;
+}
+.log-entry {
+    display: flex;
+    padding: 6px 0;
+    border-top: 1px solid var(--tv-line);
+}
+.log-time,
+.log-area {
+    flex-shrink: 0;
+    color: var(--tv-muted);
+}
+.log-time {
+    width: 8.5em;
+    font-variant-numeric: tabular-nums;
+}
+.log-area {
+    width: 9em;
+}
+.log-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.log-warn .log-area,
+.log-error .log-area {
+    color: var(--tv-text);
+    font-weight: 600;
+}
+.phone-modal-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.65);
+}
+
+/* No font-dependent disclosure glyph: C9 draws unsupported Unicode as '?'.
+   Only the panel scrolls; actions retain their own stable focus order. */
+.settings-workspace .connection-step {
+    margin: var(--tv-space-4) 0 var(--tv-space-2);
+    font-size: var(--tv-type-body);
+    font-weight: 600;
+    color: var(--tv-text);
+}
+.settings-workspace .connection-next {
+    border-top: 1px solid var(--tv-line);
+    padding-top: var(--tv-space-3);
+}
+.settings-workspace .backend-connection summary,
+.settings-workspace .library-advanced summary {
+    display: block;
+}
+.settings-workspace .backend-connection summary::-webkit-details-marker,
+.settings-workspace .library-advanced summary::-webkit-details-marker {
+    display: none;
+}
+.settings-workspace .backend-connection summary::before,
+.settings-workspace .library-advanced summary::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-right: 12px;
+    border-left: 6px solid currentColor;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+}
+.settings-workspace details[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.category-editor p {
+    margin: var(--tv-space-2) 0;
+}
+.category-editor label {
+    margin: var(--tv-space-2) 0;
+}
+.category-editor button {
+    margin: 0 var(--tv-space-2) var(--tv-space-1) 0;
+    padding: var(--tv-space-1) var(--tv-space-3);
+}
+/* Category choices are a bounded expandable checklist, not an always-open catalogue. */
+.category-editor-choices {
+    padding-top: var(--tv-space-3);
+}
+.category-choice-row {
+    display: flex;
+    align-items: center;
+}
+.category-choice-row > button:first-child {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+.category-choice-check {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: var(--tv-space-3);
+    flex-shrink: 0;
+}
+.category-choice-check[data-checked='true'] {
+    background-color: currentColor;
+}
+.category-choice-row > button + button {
+    margin-left: 10px;
+    margin-right: 0;
+}
+.category-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

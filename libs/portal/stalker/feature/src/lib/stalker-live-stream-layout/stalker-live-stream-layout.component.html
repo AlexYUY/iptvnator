@@ -1,0 +1,444 @@
+@let isEmbeddedPlayer = usesEmbeddedPlayer();
+<!-- The channels header or the all-channels overview shows the page's h1. -->
+@let showsTitle =
+    stalkerStore.selectedCategoryId()
+        ? !isSidebarCollapsed() && !livePanels.canOpenCategoriesPopover()
+        : isItvOverviewVisible();
+
+@if (!showsTitle) {
+    <!-- The title is folded into the category dropdown, its panel is hidden,
+         or no category is chosen yet. -->
+    <h1 class="visually-hidden">
+        {{
+            (stalkerStore.selectedCategoryId() &&
+                selectedCategoryTitle().trim()) ||
+                ((isRadioMode() ? 'PORTALS.ALL_RADIO' : 'PORTALS.LIVE_TV')
+                    | translate)
+        }}
+    </h1>
+}
+
+@if (stalkerStore.selectedCategoryId()) {
+    <div
+        class="sidebar"
+        [class.sidebar-collapsed]="isSidebarCollapsed()"
+        [attr.inert]="isSidebarCollapsed() ? '' : null"
+        appResizable
+        [minWidth]="250"
+        [maxWidth]="600"
+        [defaultWidth]="400"
+        storageKey="live-channels-sidebar-width"
+    >
+        <div class="sidebar-header category-content-header">
+            @if (livePanels.canOpenCategoriesPopover()) {
+                <!-- The categories rail is folded: the title becomes the way
+                     back to it (a dropdown of the same list) so switching
+                     categories stays one click away. -->
+                <button
+                    #showCategoriesButton
+                    mat-icon-button
+                    type="button"
+                    class="sidebar-show-categories"
+                    data-test-id="live-show-categories"
+                    [attr.aria-label]="'LAYOUT.SHOW_CATEGORIES' | translate"
+                    [matTooltip]="'LAYOUT.SHOW_CATEGORIES' | translate"
+                    (click)="livePanels.showCategories()"
+                >
+                    <mat-icon>chevron_right</mat-icon>
+                </button>
+                <button
+                    #categoryDropdown
+                    type="button"
+                    class="category-dropdown"
+                    data-test-id="live-category-dropdown"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    [attr.aria-label]="'LAYOUT.CHOOSE_CATEGORY' | translate"
+                    (click)="livePanels.openCategoriesPopover(categoryDropdown)"
+                >
+                    <span class="category-title">
+                        {{ selectedCategoryTitle() }}
+                    </span>
+                    @if (totalChannelCount() > 0) {
+                        <span class="category-count">{{
+                            totalChannelCount()
+                        }}</span>
+                    }
+                    <mat-icon class="category-dropdown__caret"
+                        >expand_more</mat-icon
+                    >
+                </button>
+            } @else {
+                <div class="category-meta">
+                    <h1 class="category-title">
+                        {{
+                            selectedCategoryTitle().trim() ||
+                                ('PORTALS.UNNAMED_CATEGORY' | translate)
+                        }}
+                    </h1>
+                    @if (totalChannelCount() > 0) {
+                        <span class="category-subtitle"
+                            >{{ totalChannelCount() }}
+                            {{
+                                (totalChannelCount() === 1
+                                    ? 'PORTALS.ITEM'
+                                    : 'PORTALS.ITEMS'
+                                ) | translate
+                            }}</span
+                        >
+                    }
+                </div>
+            }
+            @if (navigation.canReveal()) {
+                <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="
+                        'CHANNELS.SHOW_PLAYING_CHANNEL' | translate
+                    "
+                    [matTooltip]="'CHANNELS.SHOW_PLAYING_CHANNEL' | translate"
+                    (click)="navigation.reveal()"
+                >
+                    <mat-icon>playlist_play</mat-icon>
+                </button>
+            }
+            @if (canSortChannels()) {
+                <button
+                    mat-icon-button
+                    type="button"
+                    data-test-id="stalker-channel-sort"
+                    [matMenuTriggerFor]="channelSortMenu"
+                    [matTooltip]="
+                        ('WORKSPACE.SORT_LABEL' | translate) +
+                        (channelSortLabelKey() | translate)
+                    "
+                    [attr.aria-label]="'CHANNELS.SORT_CHANNELS' | translate"
+                >
+                    <mat-icon>sort_by_alpha</mat-icon>
+                </button>
+                <mat-menu #channelSortMenu="matMenu">
+                    @for (mode of channelSortModes; track mode) {
+                        <button
+                            mat-menu-item
+                            [appMenuItemRadio]="channelSortMode() === mode"
+                            (click)="setChannelSortMode(mode)"
+                        >
+                            <mat-icon appMenuItemRadioCheck>check</mat-icon>
+                            <span>{{
+                                sortModeLabelKey(mode) | translate
+                            }}</span>
+                        </button>
+                    }
+                </mat-menu>
+            }
+            @if (isFullListMode()) {
+                <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="isFullListLoading()"
+                    [attr.aria-label]="
+                        'PORTALS.REFRESH_CHANNEL_LIST' | translate
+                    "
+                    [matTooltip]="'PORTALS.REFRESH_CHANNEL_LIST' | translate"
+                    (click)="refreshChannels()"
+                >
+                    <mat-icon>refresh</mat-icon>
+                </button>
+            }
+            <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'LAYOUT.HIDE_PANELS' | translate"
+                [matTooltip]="'LAYOUT.HIDE_PANELS_TOOLTIP' | translate"
+                (click)="livePanels.collapsePanels()"
+            >
+                <mat-icon>chevron_left</mat-icon>
+            </button>
+        </div>
+
+        <ng-container *ngTemplateOutlet="stalkerChannelList" />
+    </div>
+}
+
+<div class="content-container">
+    @if (isSidebarCollapsed() && !isItvOverviewVisible()) {
+        <button
+            #restoreButton
+            mat-icon-button
+            type="button"
+            class="sidebar-restore"
+            [attr.aria-label]="'LAYOUT.SHOW_PANELS' | translate"
+            [matTooltip]="'LAYOUT.SHOW_PANELS_TOOLTIP' | translate"
+            (click)="livePanels.toggleSidebar()"
+        >
+            <mat-icon>chevron_right</mat-icon>
+        </button>
+    }
+    @if (showContentCategoriesButton()) {
+        <button
+            #contentShowCategoriesButton
+            mat-icon-button
+            type="button"
+            class="sidebar-restore"
+            data-test-id="live-show-categories"
+            [attr.aria-label]="'LAYOUT.SHOW_CATEGORIES' | translate"
+            [matTooltip]="'LAYOUT.SHOW_CATEGORIES' | translate"
+            (click)="livePanels.showCategories()"
+        >
+            <mat-icon>chevron_right</mat-icon>
+        </button>
+    }
+    @if (!stalkerStore.selectedItem() && !stalkerStore.selectedCategoryId()) {
+        @if (showItvAllItems()) {
+            <!-- Xtream parity: all channels of the portal, paginated, before
+                 any category is picked. Clicking a card starts playback. -->
+            <app-stalker-itv-all-items
+                [channels]="itvFullChannelList()"
+                [loading]="isFullListLoading()"
+                [progress]="fullListProgress()"
+                [searchTerm]="searchTerm()"
+                [sidebarCollapsed]="isSidebarCollapsed()"
+                [categoriesFolded]="livePanels.isCategoriesRailFolded()"
+                [showEpg]="supportsProviderEpg"
+                [epgLoading]="stalkerStore.isLoadingBulkItvEpg()"
+                [epgPrograms]="epgPreviewPrograms"
+                [epgProgress]="currentProgramsProgress"
+                (restorePanels)="livePanels.toggleSidebar()"
+                (showCategories)="livePanels.showCategories()"
+                (visibleChannelsChanged)="overviewVisibleChannels.set($event)"
+                (channelContextMenu)="
+                    onChannelContextMenu($event.channel, $event.event)
+                "
+                (previewRefreshRequested)="scheduleEpgPreviewRefresh()"
+                (channelActivated)="playChannel($event, true)"
+            />
+        } @else {
+            <app-portal-empty-state
+                icon="live_tv"
+                [message]="'PORTALS.SELECT_CATEGORY' | translate"
+            />
+        }
+    } @else if (stalkerStore.selectedItem()) {
+        @if (streamUrl() && (isEmbeddedPlayer || isRadioMode())) {
+            <div class="video-player">
+                @if (isRadioMode()) {
+                    <app-audio-player
+                        [url]="streamUrl()"
+                        [icon]="activePlaybackArtwork()"
+                        [channelName]="activePlaybackTitle()"
+                        [dispatchAdjacentChannelAction]="false"
+                        (channelSwitchRequested)="
+                            handleRadioChannelSwitch($event)
+                        "
+                    />
+                } @else {
+                    <app-web-player-view
+                        [playbackSessionKey]="playbackSessionKey()"
+                        [streamUrl]="streamUrl()"
+                        [title]="activePlayback()?.title ?? ''"
+                        [playback]="activePlayback()"
+                        [resolveFreshLivePlayback]="resolveFreshLivePlayback"
+                        [recordingMetadata]="recordingMetadata()"
+                        (externalFallbackRequested)="
+                            handleExternalFallbackRequest($event)
+                        "
+                        (recordingStopped)="onRecordingStopped($event)"
+                    />
+                }
+            </div>
+        }
+        @if (!isRadioMode() && supportsProviderEpg) {
+            @let canCollapseEpgPanel = !!streamUrl() && isEmbeddedPlayer;
+            <div
+                class="epg"
+                [class.epg--inline]="canCollapseEpgPanel"
+                [class.epg--list]="epgPanel.viewMode() === 'list'"
+                [class.epg-collapsed]="
+                    canCollapseEpgPanel && epgPanel.isCollapsed()
+                "
+            >
+                <ng-container *ngTemplateOutlet="epgPanelContent" />
+            </div>
+        }
+    } @else if (isSidebarCollapsed()) {
+        <app-channel-list-hidden-state (restore)="livePanels.toggleSidebar()" />
+    } @else if (searchMatchedNothing()) {
+        <!-- Nothing to select: the list explains the empty search and holds
+             the way out, so this pane does not ask for a channel. -->
+    } @else {
+        <app-standby-panel
+            [heading]="'CHANNELS.SELECT_CHANNEL_TITLE' | translate"
+            [description]="'CHANNELS.SELECT_CHANNEL_HINT' | translate"
+        />
+    }
+</div>
+
+<ng-template #epgPanelContent>
+    <div class="epg-content">
+        <app-live-epg-panel
+            [viewMode]="epgPanel.viewMode()"
+            [programs]="activeEpgPrograms()"
+            [offsetMinutes]="epgOffsetMinutes()"
+            [channelName]="controlledChannel()?.name ?? activePlaybackTitle()"
+            [channelLogo]="activePlaybackArtwork()"
+            [sourceLabel]="'WORKSPACE.SHELL.STALKER_PORTAL' | translate"
+            [archivePlaybackAvailable]="false"
+            [archiveDays]="0"
+            [loading]="isLoadingEpg()"
+            [emptyReason]="supportsProviderEpg ? 'none' : 'provider-no-epg'"
+            [selectedDate]="epgPanel.selectedDate()"
+            [collapsed]="
+                !!streamUrl() && usesEmbeddedPlayer() && epgPanel.isCollapsed()
+            "
+            [summary]="liveEpgPanelSummary()"
+            (selectedDateChange)="epgPanel.selectDate($event)"
+            (collapsedChange)="epgPanel.setCollapsed($event)"
+        />
+    </div>
+</ng-template>
+
+<app-channel-context-menu
+    [showMapEpg]="supportsEpgMapping && !isRadioMode()"
+    [showDetails]="true"
+    [showCopyStreamUrl]="true"
+    [favoriteFolderAction]="favoriteFolderMenuAction()"
+    [showHide]="!isRadioMode()"
+    (mapEpg)="openEpgMapping()"
+    (details)="openChannelDetails()"
+    (copyStreamUrl)="copyStreamUrl()"
+    (hide)="hideChannel()"
+    (favoriteFolderRequested)="openFavoriteFolderMenu($event)"
+/>
+
+<!-- The channel list, stamped into the sidebar and — with its own search
+     term — into the player's fullscreen channel panel. Every instance carries
+     the #scrollContainer that drives infinite scroll. -->
+<ng-template #stalkerChannelList let-panelSearchTerm="searchTerm">
+    @if (isFullListLoading()) {
+        <div class="full-list-progress" role="status">
+            <mat-spinner diameter="16" />
+            <span class="full-list-progress__label">
+                {{ 'PORTALS.LOADING_ALL_CHANNELS' | translate }}
+            </span>
+            @if (fullListProgress(); as progress) {
+                <span class="full-list-progress__count">
+                    {{ progress.loaded }}/{{ progress.total }}
+                </span>
+            }
+        </div>
+    }
+
+    <!-- Only the sidebar copy is the `live-channels` pane the category
+         list's ArrowRight/ArrowLeft hand-off targets; the fullscreen panel's
+         copy must not duplicate that id. -->
+    <div
+        #scrollContainer
+        class="channels-list app-scrollbar"
+        appChannelScrollFocus
+        [attr.id]="panelSearchTerm ? null : 'live-channels'"
+        [attr.aria-label]="'HOME.PLAYLISTS.CHANNELS' | translate"
+    >
+        @if (
+            isInitialChannelsLoading() ||
+            (!panelSearchTerm && isSearchResultPending())
+        ) {
+            <app-channel-list-skeleton
+                [count]="9"
+                [showEpg]="supportsProviderEpg && !isRadioMode()"
+                [actionCount]="0"
+            />
+        } @else if (!panelSearchTerm && searchMatchedNothing()) {
+            <!-- The result is expected here, so the way out sits here too. -->
+            <app-portal-empty-state
+                size="panel"
+                variant="no-results"
+                icon="search_off"
+                data-test-id="live-search-no-matches"
+                [message]="
+                    'CHANNELS.NO_MATCHES_FOR'
+                        | translate
+                            : { term: stalkerStore.searchPhrase().trim() }
+                "
+                [hint]="'CHANNELS.NO_MATCHES_HINT' | translate"
+                [actionLabel]="'CLEAR_SEARCH' | translate"
+                (action)="clearSearch()"
+            />
+        } @else if (
+            hasSearchTerm(panelSearchTerm) &&
+            channelsForList(panelSearchTerm).length === 0
+        ) {
+            <app-portal-empty-state
+                size="panel"
+                variant="no-results"
+                icon="search_off"
+                [message]="'CHANNELS.NO_SEARCH_RESULTS' | translate"
+                [hint]="'CHANNELS.TRY_DIFFERENT_SEARCH' | translate"
+            />
+        } @else if (isCategoryEmpty()) {
+            <app-portal-empty-state
+                size="panel"
+                icon="tv_off"
+                [message]="'PORTALS.NO_CHANNELS_IN_CATEGORY' | translate"
+            />
+        } @else {
+            @for (
+                item of channelsForList(panelSearchTerm);
+                track item.id ?? $index
+            ) {
+                <app-channel-list-item
+                    [attr.data-channel-id]="normalizeStalkerEntityId(item.id)"
+                    [name]="item.o_name || item.name || ''"
+                    [logo]="item.logo"
+                    [selected]="isSelectedChannel(item)"
+                    [epgProgram]="
+                        supportsProviderEpg
+                            ? (epgPreviewPrograms.get(
+                                  normalizeStalkerEntityId(item.id)
+                              ) ?? null)
+                            : null
+                    "
+                    [progressPercentage]="
+                        supportsProviderEpg
+                            ? (currentProgramsProgress.get(
+                                  normalizeStalkerEntityId(item.id)
+                              ) ?? 0)
+                            : 0
+                    "
+                    [showEpg]="supportsProviderEpg && !isRadioMode()"
+                    [isRadio]="isRadioMode()"
+                    [showFavoriteButton]="true"
+                    [canFavorite]="favoritesReady"
+                    [showProgramDetails]="true"
+                    [showDetailsContextMenu]="true"
+                    [showContextMenuButton]="showFavoriteFolderMenu()"
+                    [isFavorite]="isLiveFavorite(item)"
+                    (clicked)="playChannel(item, undefined, panelSearchTerm)"
+                    (activated)="playChannel(item, true, panelSearchTerm)"
+                    (keyboardActivated)="
+                        playChannel(item, true, panelSearchTerm)
+                    "
+                    (favoriteToggled)="toggleFavorite(item)"
+                    (contextMenuRequested)="onChannelContextMenu(item, $event)"
+                />
+            }
+        }
+
+        @if (isLoadingMore()) {
+            <div class="loading-indicator">
+                <mat-spinner diameter="24" />
+            </div>
+        }
+    </div>
+</ng-template>
+
+<!-- Stamped into the player's fullscreen channel panel (FULLSCREEN_CHANNEL_PANEL). -->
+<ng-template #fullscreenChannelPanel let-searchTerm="searchTerm">
+    <div class="fullscreen-channel-list">
+        <ng-container
+            *ngTemplateOutlet="
+                stalkerChannelList;
+                context: { searchTerm: searchTerm }
+            "
+        />
+    </div>
+</ng-template>

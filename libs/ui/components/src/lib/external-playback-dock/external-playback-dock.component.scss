@@ -1,0 +1,176 @@
+@use '../../../../styles/app-controls' as controls;
+@use '../../../../styles/breakpoints' as bp;
+@use '../../../../styles/focus-ring';
+@use '../../../../styles/scales';
+
+:host {
+    display: block;
+}
+
+// The shell's footer strip: the rail's surface with one hairline on top. It is
+// a docked part of the frame, so it takes no radius, gradient or shadow.
+.external-playback-dock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--app-space-3);
+    box-sizing: border-box;
+    min-height: 64px;
+    padding: var(--app-space-2) var(--app-space-4);
+    border-top: 1px solid var(--app-line-strong);
+    background: var(--app-rail-bg);
+}
+
+.external-playback-dock__artwork {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-md);
+    overflow: hidden;
+    background: var(--app-neutral-tag-surface);
+    color: inherit;
+    cursor: default;
+
+    img,
+    .external-playback-dock__placeholder {
+        width: 100%;
+        height: 100%;
+    }
+
+    img {
+        object-fit: cover;
+        display: block;
+    }
+
+    &--interactive {
+        cursor: pointer;
+
+        &:hover {
+            filter: brightness(1.15);
+        }
+
+        &:focus-visible {
+            @include focus-ring.focus-ring-declarations;
+        }
+    }
+}
+
+.external-playback-dock__placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--app-body-color);
+}
+
+.external-playback-dock__meta {
+    display: grid;
+    gap: var(--app-space-1);
+    min-width: 0;
+}
+
+.external-playback-dock__title {
+    @include scales.title;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--app-heading-color);
+}
+
+.external-playback-dock__status {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-1-5);
+    min-width: 0;
+    color: var(--app-body-color);
+    font-size: var(--app-text-xs);
+
+    mat-spinner,
+    .external-playback-dock__status-icon {
+        flex: none;
+    }
+
+    .external-playback-dock__status-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+        line-height: 14px;
+    }
+}
+
+// The neutral tag of the source rows.
+.external-playback-dock__chip {
+    flex: none;
+    margin-inline-end: var(--app-space-0-5);
+    padding: var(--app-space-0-5) var(--app-space-2);
+    border-radius: var(--app-radius-full);
+    background: var(--app-neutral-tag-surface);
+    color: var(--app-muted-on-tint-color);
+    font-size: var(--app-text-2xs);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.external-playback-dock__status-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// A failure colours its own line and leaves the bar neutral.
+.external-playback-dock--error {
+    // The tag and the icon stay on the first line of a wrapped message.
+    .external-playback-dock__status {
+        align-items: flex-start;
+    }
+
+    .external-playback-dock__status-icon {
+        margin-top: var(--app-space-0-5);
+    }
+
+    .external-playback-dock__status-icon,
+    .external-playback-dock__status-text {
+        color: var(--app-danger-text);
+    }
+
+    // The message says what to do next, so it wraps before it is cut.
+    .external-playback-dock__status-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-height: 1.5;
+        white-space: normal;
+    }
+}
+
+.external-playback-dock__button {
+    white-space: nowrap;
+}
+
+.external-playback-dock__close {
+    @include controls.secondary-button(sm);
+}
+
+.external-playback-dock__dismiss {
+    @include controls.ghost-button(sm);
+}
+
+// Icon only: a 32px square, the icon in its centre.
+@include bp.width-below(compact) {
+    .external-playback-dock {
+        padding-inline: var(--app-space-3);
+    }
+
+    .external-playback-dock__button {
+        width: 32px;
+        min-width: 32px;
+        padding: 0;
+
+        .mat-icon {
+            margin: 0;
+        }
+
+        span {
+            display: none;
+        }
+    }
+}

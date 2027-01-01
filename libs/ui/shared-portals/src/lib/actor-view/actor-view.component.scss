@@ -1,0 +1,124 @@
+// Theme variables mirror the detail-view scope (_detail-view.scss) — the
+// actor page lives outside content-hero, so it must define them itself.
+// They cascade into the embedded app-title-results grid.
+:host {
+    --surface-bg: #fffaf5;
+    --text-primary: #1a1a1a;
+    --text-muted: rgba(26, 26, 26, 0.5);
+    --chip-bg: rgba(0, 0, 0, 0.06);
+    --chip-border: rgba(0, 0, 0, 0.12);
+    --poster-fallback-bg: rgba(0, 0, 0, 0.08);
+
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+:host-context(.dark-theme) {
+    --surface-bg: #141414;
+    --text-primary: #fff;
+    --text-muted: rgba(255, 255, 255, 0.5);
+    --chip-bg: rgba(255, 255, 255, 0.1);
+    --chip-border: rgba(255, 255, 255, 0.2);
+    --poster-fallback-bg: rgba(255, 255, 255, 0.08);
+}
+
+.actor-view {
+    background: var(--surface-bg);
+    color: var(--text-primary);
+    display: block;
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--app-space-6) var(--app-space-8) var(--app-space-12);
+    position: relative;
+
+    &__loading {
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        min-height: 40vh;
+    }
+
+    &__header {
+        display: flex;
+        gap: var(--app-space-6);
+        margin-bottom: var(--app-space-8);
+    }
+
+    &__photo {
+        border-radius: 12px;
+        flex-shrink: 0;
+        height: 240px;
+        object-fit: cover;
+        width: 160px;
+
+        &--fallback {
+            align-items: center;
+            background: var(--poster-fallback-bg);
+            color: var(--text-muted);
+            display: inline-flex;
+            font-size: 4rem;
+            font-weight: 600;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+    }
+
+    &__meta {
+        h1 {
+            color: var(--text-primary);
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 var(--app-space-2);
+        }
+    }
+
+    &__born {
+        color: var(--text-muted);
+        font-size: var(--app-text-lg);
+        margin: 0 0 var(--app-space-3);
+    }
+
+    &__bio {
+        color: var(--text-primary);
+        display: -webkit-box;
+        font-size: var(--app-text-lg);
+        line-height: 1.5;
+        margin: 0;
+        max-width: 720px;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 6;
+    }
+
+    &__explore {
+        align-items: center;
+        align-self: flex-start;
+        background: var(--chip-bg);
+        border-radius: 999px;
+        color: var(--text-primary);
+        display: inline-flex;
+        font-size: var(--app-text-md, 14px);
+        gap: var(--app-space-1-5);
+        margin-top: var(--app-space-3);
+        padding: var(--app-space-1-5) var(--app-space-3) var(--app-space-1-5)
+            var(--app-space-2-5);
+        text-decoration: none;
+
+        &:hover {
+            background: var(--chip-border);
+        }
+
+        &:focus-visible {
+            outline: var(--app-focus-ring-width, 2px) solid
+                var(--app-focus-ring);
+            outline-offset: 2px;
+        }
+
+        mat-icon {
+            font-size: 18px;
+            height: 18px;
+            width: 18px;
+        }
+    }
+}

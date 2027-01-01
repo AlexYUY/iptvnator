@@ -1,0 +1,16 @@
+{
+    "name": "shared-epg",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/shared/epg/src",
+    "projectType": "library",
+    "tags": ["scope:shared", "domain:shared-contracts", "type:util"],
+    "targets": {
+        "test": {
+            "executor": "nx:run-commands",
+            "metadata": { "technologies": ["vitest"] }
+        },
+        "lint": {
+            "command": "eslint \"libs/shared/epg/**/*.ts\""
+        }
+    }
+}

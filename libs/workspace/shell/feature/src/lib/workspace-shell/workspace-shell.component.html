@@ -1,0 +1,205 @@
+@let handheldSettings = contextDrawer.handheldSettings();
+@let settingsIndex = contextDrawer.settingsIndexOpen();
+@let drawerOpen =
+    !handheldSettings && facade.showContextPanel() && contextDrawer.isOpen();
+
+<div
+    class="workspace-shell"
+    appPlaylistDropZone
+    #dropZone="playlistDropZone"
+    [appTrafficLightsClearance]="facade.isMacOS"
+>
+    <app-playlist-drop-overlay [state]="dropZone.overlayState()" />
+    <!-- While the drawer is open it is modal: `inert` removes the rail,
+         header, content and playback footer from BOTH the focus order and
+         the accessibility tree — CdkTrapFocus alone constrains Tab focus but
+         a screen reader's virtual cursor could still reach and activate the
+         visually obscured controls behind the backdrop. isOpen can only be
+         true at phone width (the toggle is CSS-hidden above it and the
+         service closes on viewport growth), so desktop is never inerted. -->
+    <app-workspace-shell-rail
+        [attr.inert]="drawerOpen ? '' : null"
+        [isMacOS]="facade.isMacOS"
+        [workspaceLinks]="facade.workspaceLinks()"
+        [primaryContextLinks]="facade.primaryContextLinks()"
+        [secondaryContextLinks]="facade.secondaryContextLinks()"
+        [selectedSection]="facade.currentSection()"
+        [railProviderClass]="facade.railProviderClass()"
+        [isSettingsRoute]="facade.isSettingsRoute()"
+    />
+
+    <app-workspace-shell-header
+        #workspaceHeader
+        [attr.inert]="drawerOpen ? '' : null"
+        [backTarget]="facade.backTarget()"
+        [playlistTitle]="facade.playlistTitle()"
+        [playlistSubtitle]="facade.playlistSubtitle()"
+        [searchQuery]="facade.searchQuery()"
+        [canUseSearch]="facade.canUseSearch()"
+        [searchPlaceholder]="facade.searchPlaceholder()"
+        [searchScopeLabel]="facade.searchScopeLabel()"
+        [searchStatusLabel]="facade.searchStatusLabel()"
+        [canClearCategoryScope]="facade.canClearCategoryScope()"
+        [headerShortcut]="facade.headerShortcut()"
+        [headerSidebarToggle]="facade.headerSidebarToggle()"
+        [isElectron]="facade.isElectron"
+        [hasNoPlaylists]="facade.hasNoPlaylists()"
+        [isDownloadsView]="facade.isDownloadsView()"
+        [activeDownloadsCount]="facade.activeDownloadsCount()"
+        [isSettingsRoute]="facade.isSettingsRoute()"
+        [isLibraryRoute]="facade.isLibraryRoute()"
+        [parentalLockState]="facade.parentalLockState()"
+        [showContextDrawerToggle]="
+            !handheldSettings && facade.hasContextPanelContent()
+        "
+        [isContextDrawerOpen]="drawerOpen"
+        [isFavoriteFolderDrawer]="facade.contextPanel() === 'favorite-folders'"
+        [contextDrawerToggleAriaKey]="facade.contextDrawerLabelKeys().aria"
+        [contextDrawerTooltipKey]="facade.contextDrawerLabelKeys().tooltip"
+        [catalogSync]="facade.catalogSyncView()"
+        (catalogSyncActionRequested)="facade.runCatalogSyncAction($event)"
+        (backRequested)="facade.goBack()"
+        (contextDrawerToggleRequested)="contextDrawer.toggle()"
+        (clearCategoryScopeRequested)="facade.clearCategoryScope()"
+        (searchChanged)="facade.onSearchInput($event)"
+        (searchSubmitted)="facade.onSearchEnter($event)"
+        (commandPaletteRequested)="facade.openCommandPalette()"
+        (addPlaylistRequested)="facade.openAddPlaylistDialog()"
+        (headerShortcutRequested)="facade.runHeaderShortcut()"
+        (headerSidebarToggleRequested)="facade.toggleLiveSidebar()"
+        (parentalLockToggleRequested)="facade.toggleParentalLock()"
+        (downloadsRequested)="facade.openDownloadsShortcut()"
+        (accountInfoForPlaylistRequested)="facade.openAccountInfoFor($event)"
+    />
+
+    <!-- The content frame slides to make room for the context panel
+         instead of jumping (see LayoutSlideDirective). -->
+    <div
+        class="workspace-body"
+        [class.single-pane]="handheldSettings || !facade.showContextPanel()"
+        [appLayoutSlide]="!handheldSettings && facade.showContextPanel()"
+        layoutSlideTargets=".workspace-content-frame"
+    >
+        @if (facade.contextPanel() !== 'none') {
+            <!-- Phone-only (CSS-hidden above 640px): tapping the scrim is
+                 one of the two ways to close the drawer, so it renders
+                 whenever the drawer is open. -->
+            @if (drawerOpen) {
+                <div
+                    class="context-drawer-backdrop"
+                    data-test-id="context-drawer-backdrop"
+                    aria-hidden="true"
+                    (click)="contextDrawer.close()"
+                ></div>
+            }
+            <!-- The trap only ever activates through the phone toggle: on
+                 desktop isOpen stays false, and the service closes the
+                 drawer when the viewport leaves the phone breakpoint, so
+                 the in-flow desktop sidebar can never hold the trap. -->
+            <!-- Dialog semantics only while open: assistive technology must
+                 hear that a named modal surface opened; the desktop sidebar
+                 is an always-visible complementary landmark, not a dialog. -->
+            <app-workspace-shell-context-sidebar
+                #contextSidebar
+                [hidden]="
+                    handheldSettings
+                        ? !settingsIndex
+                        : !facade.showContextPanel()
+                "
+                [class.handheld-settings-menu]="settingsIndex"
+                [attr.inert]="
+                    handheldSettings
+                        ? settingsIndex
+                            ? null
+                            : ''
+                        : facade.showContextPanel()
+                          ? null
+                          : ''
+                "
+                [frozen]="facade.isContextPanelFrozen()"
+                [class.drawer-open]="drawerOpen"
+                [cdkTrapFocus]="drawerOpen"
+                [cdkTrapFocusAutoCapture]="drawerOpen"
+                [attr.role]="
+                    settingsIndex ? 'main' : drawerOpen ? 'dialog' : null
+                "
+                [attr.tabindex]="settingsIndex ? -1 : null"
+                [attr.aria-modal]="drawerOpen ? 'true' : null"
+                [attr.aria-label]="
+                    drawerOpen
+                        ? (facade.contextDrawerLabelKeys().tooltip | translate)
+                        : null
+                "
+                [variant]="facade.contextPanel()"
+                [panelLabel]="
+                    facade.contextDrawerLabelKeys().tooltip | translate
+                "
+                [context]="facade.currentContext()"
+                [section]="facade.currentSection()"
+                [hasPlaylists]="!facade.hasNoPlaylists()"
+            />
+        }
+
+        <!-- The frame carries the content surface's rounded corner and
+             shadow without clipping; the scroller inside clips to a
+             rectangle (see the stylesheet for why). -->
+        <div
+            class="workspace-content-frame"
+            [class.handheld-settings-content-hidden]="settingsIndex"
+        >
+            <!-- Self-hosted server storage offline: a row of its own above
+                 the scroller, so full-height pages keep their height. -->
+            <app-workspace-shell-server-banner />
+            <!-- An import or refresh blocks only the pane that waits for it:
+                 the rail and header stay usable. Its code (progress panel,
+                 progress bar) loads when the first import starts. -->
+            @if (facade.showXtreamImportOverlay()) {
+                @defer (on immediate) {
+                    <app-workspace-shell-import-overlay [contained]="true" />
+                }
+            }
+            <!-- tabindex="-1": programmatic focus target for the drawer-close
+                 fallback when the toggle is gone (navigated to a route without
+                 a context panel); not in the Tab order. -->
+            <main
+                #workspaceContent
+                class="workspace-content"
+                tabindex="-1"
+                [attr.inert]="drawerOpen || settingsIndex ? '' : null"
+            >
+                <router-outlet />
+            </main>
+        </div>
+    </div>
+
+    <!-- Settings → Playback → Mini player: a stream left playing on another
+         page. The window brings the players with it, so it loads with the
+         first such stream. -->
+    @if (miniPlayer.session()) {
+        @defer (on immediate) {
+            <app-mini-player [attr.inert]="drawerOpen ? '' : null" />
+        }
+    }
+
+    <!-- The dock only exists while an external player (MPV, VLC) session
+         is tracked, so it loads with the first such session. -->
+    @if (facade.showExternalPlaybackBar()) {
+        @if (facade.externalPlaybackSession(); as session) {
+            @defer (on immediate) {
+                <footer
+                    class="workspace-now-playing"
+                    [attr.inert]="drawerOpen ? '' : null"
+                >
+                    <app-external-playback-dock
+                        [session]="session"
+                        (closeClicked)="facade.closeActiveExternalSession()"
+                        (dismissClicked)="facade.dismissActiveExternalSession()"
+                        (artworkClicked)="
+                            facade.openActiveExternalSessionTarget()
+                        "
+                    />
+                </footer>
+            }
+        }
+    }
+</div>
